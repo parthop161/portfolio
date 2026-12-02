@@ -202,7 +202,7 @@ export const skills: { category: string; items: { name: string; usedIn: string[]
     category: "Analytics",
     items: [
       { name: "Pandas & NumPy", usedIn: ["Mu Sigma", "Sentiment"] },
-      { name: "Matplotlib, Seaborn { name: "Power BI & Plotly", usedIn: ["Mu Sigma"] } Plotly", usedIn: ["Secure LLM", "Sentiment"] },
+      { name: "Matplotlib, Seaborn & Plotly", usedIn: ["Secure LLM", "Sentiment"] },
       { name: "Hypothesis & A/B testing", usedIn: ["Mu Sigma"] },
     ],
   },
