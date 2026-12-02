@@ -9,10 +9,13 @@
   --accent: #2f6fde;
   --pos: #18865a;
   --neg: #c8413b;
+  color-scheme: light;
 }
 
+/* Dark palette: applies when the OS prefers dark (unless the visitor picked light),
+   or when the visitor explicitly picked dark via the header toggle. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0d0f13;
     --surface: #14171d;
     --fg: #e8eaee;
@@ -21,7 +24,43 @@
     --accent: #7aa8ff;
     --pos: #4cc98d;
     --neg: #f07a73;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d0f13;
+  --surface: #14171d;
+  --fg: #e8eaee;
+  --muted: #8d95a3;
+  --line: #262a33;
+  --accent: #7aa8ff;
+  --pos: #4cc98d;
+  --neg: #f07a73;
+  color-scheme: dark;
+}
+
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Theme toggle icon: moon in light mode, sun in dark mode. */
+.theme-icon-sun {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+}
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
 }
 
 @theme inline {
