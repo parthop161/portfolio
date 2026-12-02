@@ -36,8 +36,8 @@ export const pillars = [
     title: "Data Analytics & BI Storytelling",
     subtitle: "Metrics, dashboards & hypothesis testing",
     description:
-      "Translating complex enterprise schemas into clear Power BI and React dashboards, formulating testable business hypotheses, and reducing redundant data processing.",
-    tools: ["Power BI", "Pandas", "Plotly", "React.js", "A/B Testing", "Excel"],
+      "Translating complex enterprise schemas into clear React dashboards, formulating testable business hypotheses, and reducing redundant data processing.",
+    tools: ["Pandas", "Plotly", "Matplotlib", "React.js", "A/B Testing", "Excel"],
     proof: "Mu Sigma (+25% discoverability)",
   },
   {
@@ -73,7 +73,7 @@ export const experience = {
     { stage: "Profile", detail: "Python checks for nulls, cardinality & outliers" },
     { stage: "Validate", detail: "15+ SQL join & referential-integrity tests" },
     { stage: "Govern", detail: "Evaluated & implemented OpenMetadata catalog" },
-    { stage: "Visualize", detail: "Power BI / React dashboards for stakeholders" },
+    { stage: "Visualize", detail: "React dashboards for stakeholders" },
   ],
   caseStudy: {
     problem:
@@ -81,7 +81,7 @@ export const experience = {
     solution:
       "Formulated 15+ governance hypotheses, recommended OpenMetadata, built Python data-profiling scripts (distributions, null patterns, cardinality, outliers), and authored 15+ SQL validation test cases for joins and denormalization.",
     impact:
-      "Delivered stakeholder-ready Power BI and React dashboards, driving a 25% improvement in dataset discoverability and a measurable reduction in redundant processing.",
+      "Delivered stakeholder-ready React dashboards, driving a 25% improvement in dataset discoverability and a measurable reduction in redundant processing.",
   },
 };
 
@@ -202,7 +202,7 @@ export const skills: { category: string; items: { name: string; usedIn: string[]
     category: "Analytics",
     items: [
       { name: "Pandas & NumPy", usedIn: ["Mu Sigma", "Sentiment"] },
-      { name: "Power BI & Plotly", usedIn: ["Mu Sigma"] },
+      { name: "Matplotlib, Seaborn { name: "Power BI & Plotly", usedIn: ["Mu Sigma"] } Plotly", usedIn: ["Secure LLM", "Sentiment"] },
       { name: "Hypothesis & A/B testing", usedIn: ["Mu Sigma"] },
     ],
   },
