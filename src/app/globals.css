@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --fg: #16181d;
+  --muted: #5d6470;
+  --line: #e2e0d8;
+  --accent: #2f6fde;
+  --pos: #18865a;
+  --neg: #c8413b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0f13;
+    --surface: #14171d;
+    --fg: #e8eaee;
+    --muted: #8d95a3;
+    --line: #262a33;
+    --accent: #7aa8ff;
+    --pos: #4cc98d;
+    --neg: #f07a73;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@layer components {
+  .mono-label {
+    @apply font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
+  }
+  .section {
+    @apply border-t border-line py-20;
+  }
+  .chip {
+    @apply rounded border border-line px-2 py-0.5 font-mono text-xs text-muted;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-accent hover:text-accent;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-md bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:bg-accent;
+  }
+}

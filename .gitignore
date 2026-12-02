@@ -1,5 +1,11 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+# leftovers from the Flask version
 .venv/
 __pycache__/
-*.pyc
-.env
-.DS_Store
