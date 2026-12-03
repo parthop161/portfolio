@@ -145,7 +145,7 @@ export default function Home() {
           id="playground"
           index="04 / Playground"
           title="Live sentiment analyzer"
-          intro="A lightweight, lexicon-based take on my Sentiment Analyzer project: tokenization, stopword removal, negation and intensifier handling, scored as you type. It runs entirely in your browser."
+          intro="My Sentiment Analyzer, trained on the same tweets and TF-IDF features, as a lightweight Logistic Regression that runs entirely in your browser. Type anything and watch it classify as you go."
         />
         <SentimentPlayground />
       </section>

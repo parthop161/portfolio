@@ -1,63 +1,135 @@
-// Lightweight lexicon-based sentiment scorer for the live demo.
-// Ported from the original Flask version's sentiment_engine.py; runs entirely in the browser.
+// The Sentiment Analyzer, running entirely in the browser.
+//
+// sentiment-model.json is made by scripts/export_sentiment_model.py from the
+// project's own data: the same tweets, cleaning, 80/20 split and TF-IDF settings
+// (1,500 terms, 1–3 word phrases) as the notebook, with a Logistic Regression
+// on top. Logistic Regression is one weight per term per class, so the whole
+// model is ~60 KB instead of the Random Forest's 72 MB.
+//
+// Steps, mirroring scikit-learn:
+//   1. clean      — the notebook's wp(): drop links, HTML, punctuation, words with digits
+//   2. tokenize   — lowercase, words of 2+ letters (TfidfVectorizer's default pattern)
+//   3. n-grams    — every 1, 2 and 3 word phrase
+//   4. TF-IDF     — count × IDF for known phrases, then scale to length 1 (L2)
+//   5. score      — per class: Σ weight × feature + intercept
+//   6. softmax    — turn the three scores into probabilities that add up to 100%
 
-const STOPWORDS = new Set(
-  "a an the is are was were be been being have has had do does did to of in on at for with by from as into that this it its and or if so than too very just we i our".split(" "),
-);
-const NEGATIONS = new Set(
-  "not no never neither hardly barely cant cannot didnt doesnt dont isnt wasnt".split(" "),
-);
-const INTENSIFIERS = new Set(
-  "extremely dramatically significantly really highly super incredibly massively much".split(" "),
-);
+import model from "./sentiment-model.json";
 
-const WEIGHTS: Record<string, number> = {
-  awesome: 2.0, amazing: 2.0, best: 1.8, better: 1.4, boost: 1.5, clean: 1.3, clear: 1.2,
-  consistent: 1.3, cut: 0.9, delivered: 1.2, efficient: 1.5, excellent: 2.0, fast: 1.4,
-  faster: 1.5, good: 1.3, great: 1.8, growth: 1.4, helpful: 1.4, impressive: 1.8, improve: 1.4,
-  improved: 1.6, improvement: 1.6, innovative: 1.5, intuitive: 1.4, love: 1.8, loved: 1.8,
-  polished: 1.5, reliable: 1.6, robust: 1.6, saved: 1.5, scalable: 1.5, seamless: 1.6,
-  smooth: 1.5, solid: 1.4, strong: 1.4, success: 1.7, successful: 1.7, useful: 1.3, win: 1.6,
-  bad: -1.6, broken: -2.0, bug: -1.5, buggy: -1.7, crash: -2.0, crashed: -2.0, delayed: -1.4,
-  drift: -1.2, duplicate: -1.1, duplicates: -1.1, error: -1.6, errors: -1.6, fail: -1.8,
-  failed: -1.9, failure: -1.9, flawed: -1.5, hard: -0.9, issue: -1.2, issues: -1.3,
-  laggy: -1.5, leak: -1.6, messy: -1.4, missing: -1.3, nulls: -1.1, oom: -1.8, outdated: -1.3,
-  poor: -1.7, problem: -1.3, problems: -1.4, redundant: -1.1, slow: -1.5, slower: -1.5,
-  stuck: -1.4, terrible: -2.0, unstable: -1.6, vague: -1.2, weak: -1.4, worst: -2.0, wrong: -1.6,
-};
+export type Label = "Positive" | "Neutral" | "Negative";
 
 export type SentimentResult = {
-  sentiment: "Positive" | "Neutral" | "Negative";
-  confidence: number;
-  score: number;
-  tokens: string[];
-  signals: { token: string; weight: number }[];
+  sentiment: Label;
+  confidence: number; // % for the winning class
+  probabilities: Record<Label, number>; // %
+  words: { text: string; weight: number }[]; // the input split into words and gaps, for highlighting
+  signals: { term: string; push: number }[]; // phrases that most moved the decision
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const CLASS_LABEL: Record<string, Label> = { positive: "Positive", neutral: "Neutral", negative: "Negative" };
+const LABELS = model.classes.map((c) => CLASS_LABEL[c]);
+const POS = model.classes.indexOf("positive");
+const NEG = model.classes.indexOf("negative");
+const INDEX = new Map(model.terms.map((t, i) => [t, i]));
+
+// Python's string.punctuation.
+const PUNCTUATION = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/g;
+// Python's \w (letters, numbers, underscore), made Unicode-aware like Python 3.
+const WORD = "[\\p{L}\\p{N}_]";
+
+/** The notebook's wp() cleaning step. */
+export function clean(text: string): string {
+  return text
+    .replace(/https?:\/\/\S+|www\.\S+/g, "")
+    .replace(/<.*?>+/g, "")
+    .replace(PUNCTUATION, "")
+    .replace(/\n/g, "")
+    .replace(new RegExp(`${WORD}*\\p{Nd}${WORD}*`, "gu"), "");
+}
+
+/** TfidfVectorizer's tokenizer: lowercase, then runs of 2+ word characters. */
+function tokenize(text: string): string[] {
+  return (text.toLowerCase().match(new RegExp(`${WORD}+`, "gu")) ?? []).filter((t) => t.length >= 2);
+}
+
+/** Sparse TF-IDF vector: term index → value. */
+function vectorize(tokens: string[]): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (let n = 1; n <= 3; n++) {
+    for (let i = 0; i + n <= tokens.length; i++) {
+      const j = INDEX.get(tokens.slice(i, i + n).join(" "));
+      if (j !== undefined) counts.set(j, (counts.get(j) ?? 0) + 1);
+    }
+  }
+  let norm = 0;
+  const vec = new Map<number, number>();
+  for (const [j, c] of counts) {
+    const v = c * model.idf[j];
+    vec.set(j, v);
+    norm += v * v;
+  }
+  norm = Math.sqrt(norm);
+  if (norm > 0) for (const [j, v] of vec) vec.set(j, v / norm);
+  return vec;
+}
+
+function scoresOf(vec: Map<number, number>): number[] {
+  return model.coef.map((w, k) => {
+    let s = model.intercept[k];
+    for (const [j, v] of vec) s += w[j] * v;
+    return s;
+  });
+}
+
+function softmax(scores: number[]): number[] {
+  const max = Math.max(...scores);
+  const exps = scores.map((s) => Math.exp(s - max));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return exps.map((e) => e / sum);
+}
+
+/** Probabilities in the model's class order (used to check against scikit-learn). */
+export function predictProba(text: string): number[] {
+  return softmax(scoresOf(vectorize(tokenize(clean(text)))));
+}
+
+const pct = (p: number) => Math.round(p * 1000) / 10;
+
+/** How strongly a single word leans positive (+) or negative (−), from the model's weights. */
+function lean(word: string): number {
+  const j = INDEX.get(word);
+  return j === undefined ? 0 : model.coef[POS][j] - model.coef[NEG][j];
+}
 
 export function analyzeSentiment(text: string): SentimentResult {
-  const raw = (text.toLowerCase().match(/[a-z0-9']+/g) ?? []).map((t) => t.replace(/'/g, ""));
-  const tokens = raw.filter((t) => !STOPWORDS.has(t));
+  const vec = vectorize(tokenize(clean(text)));
+  const probs = softmax(scoresOf(vec));
+  const best = probs.indexOf(Math.max(...probs));
 
-  let rawScore = 0;
-  const signals: SentimentResult["signals"] = [];
-  raw.forEach((tok, i) => {
-    let w = WEIGHTS[tok];
-    if (w === undefined) return;
-    const prev = raw.slice(Math.max(0, i - 2), i);
-    if (prev.some((p) => NEGATIONS.has(p))) w *= -0.8;
-    if (prev.some((p) => INTENSIFIERS.has(p))) w *= 1.35;
-    rawScore += w;
-    signals.push({ token: tok, weight: round2(w) });
-  });
+  // Which phrases pushed hardest toward the winning class, compared with the other two.
+  const signals = [...vec]
+    .map(([j, v]) => {
+      const others = model.coef.filter((_, k) => k !== best).map((w) => w[j]);
+      const push = v * (model.coef[best][j] - others.reduce((a, b) => a + b, 0) / others.length);
+      return { term: model.terms[j], push: Math.round(push * 100) / 100 };
+    })
+    .filter((s) => Math.abs(s.push) >= 0.05)
+    .sort((a, b) => Math.abs(b.push) - Math.abs(a.push))
+    .slice(0, 6);
 
-  const score = Math.tanh(rawScore / 2.2);
-  const sentiment = score >= 0.18 ? "Positive" : score <= -0.18 ? "Negative" : "Neutral";
-  const confidence =
-    sentiment === "Neutral"
-      ? Math.round((1 - Math.abs(score) / 0.18) * 20 + 68)
-      : Math.round(Math.min(97, 65 + Math.abs(score) * 32));
+  // The original text split into words and the gaps between them, each word with its lean.
+  const words = (text.match(/[\p{L}\p{N}_']+|[^\p{L}\p{N}_']+/gu) ?? []).map((part) => ({
+    text: part,
+    weight: /[\p{L}\p{N}]/u.test(part) ? lean(part.toLowerCase().replace(/'/g, "")) : 0,
+  }));
 
-  return { sentiment, confidence, score: round2(score), tokens: tokens.slice(0, 16), signals: signals.slice(0, 6) };
+  return {
+    sentiment: LABELS[best],
+    confidence: pct(probs[best]),
+    probabilities: Object.fromEntries(LABELS.map((l, k) => [l, pct(probs[k])])) as Record<Label, number>,
+    words,
+    signals,
+  };
 }
+
+export const modelInfo = model.metrics;
