@@ -18,7 +18,7 @@ export const profile = {
 
 export const metrics = [
   { value: "+25%", label: "Dataset discoverability", context: "Mu Sigma dashboards" },
-  { value: "4×", label: "LLM size reduction", context: "Mistral-7B on a T4 GPU" },
+  { value: "7.2×", label: "LLM size reduction", context: "Mistral-7B on a T4 GPU" },
   { value: "8", label: "RSS feeds, hourly ETL", context: "BriefCast" },
   { value: "15+", label: "SQL validation suites", context: "Referential integrity" },
 ];
@@ -134,30 +134,30 @@ export const projects: Project[] = [
     title: "Secure LLM — 4-bit Quantization",
     subtitle: "Running 7B-parameter LLMs on free T4 GPUs",
     tag: "ML Systems · Optimization",
-    badge: "4× size cut · 2× less VRAM · 98% accuracy",
+    badge: "7.2× smaller · 3.5× less GPU memory · 97.3% quality kept",
     description:
-      "Compressed Mistral-7B-Instruct-v0.2 from ~28 GB (FP32) to ~7 GB with BitsAndBytes 4-bit NF4 + double quantization, retaining ~98% accuracy on WikiText-2 perplexity.",
+      "Compressed Mistral-7B-Instruct-v0.2 from 27 GB (FP32) to 3.7 GB with BitsAndBytes 4-bit NF4 + double quantization, keeping 97.3% of full-precision quality on WikiText-2 perplexity.",
     longDescription:
-      "Designed to make private, self-hosted LLMs possible without expensive A100 hardware. Loaded Mistral-7B-Instruct-v0.2 on a free 15 GB NVIDIA T4 GPU (Google Colab / Kaggle), profiled FP16 memory usage, and applied 4-bit NormalFloat (NF4) + double quantization via BitsAndBytes with FP16 mixed-precision compute. Evaluated generation throughput and WikiText-2 perplexity against the full-precision baseline, retaining 98% accuracy.",
+      "Designed to make private, self-hosted LLMs possible without expensive A100 hardware. Loaded Mistral-7B-Instruct-v0.2 on a free 15 GB NVIDIA T4 GPU (Google Colab / Kaggle), profiled FP16 memory usage, and applied 4-bit NormalFloat (NF4) + double quantization via BitsAndBytes with FP16 mixed-precision compute. Evaluated generation throughput and WikiText-2 perplexity against the full-precision baseline: perplexity moved from 14.49 to 14.89, so the 4-bit model kept 97.3% of the original quality.",
     tech: ["Python", "BitsAndBytes", "HuggingFace", "PyTorch", "Mistral-7B", "Colab T4"],
     features: [
-      "4× model footprint reduction vs. FP32 (~28 GB → ~7 GB)",
-      "2× GPU memory reduction vs. FP16 (~14 GB → ~5–7 GB VRAM)",
-      "~98% accuracy retained on the WikiText-2 perplexity benchmark",
+      "7.2× smaller model vs. FP32 (27.0 GB → 3.7 GB), 3.6× vs. FP16 (13.5 GB)",
+      "3.5× less GPU memory vs. FP16 (13.5 GB → 3.9 GB on a T4)",
+      "97.3% of full-precision quality kept (WikiText-2 perplexity 14.49 → 14.89)",
       "NF4 encoding + double quantization (~0.37 bits/param extra savings)",
-      "Reproducible notebook + detailed study documentation",
+      "Reproducible notebook, measured on Kaggle's free T4 GPUs (9.4 tokens/sec in 4-bit)",
     ],
     architecture: [
-      { step: "Baseline", detail: "Profile Mistral-7B FP16 size & VRAM (~14.5 GB)" },
+      { step: "Baseline", detail: "Profile Mistral-7B FP16 size & GPU memory (13.5 GB)" },
       { step: "Configure", detail: "BitsAndBytes 4-bit NF4 + double quantization" },
-      { step: "Compress", detail: "Load quantized weights comfortably on a 15 GB T4" },
+      { step: "Compress", detail: "Load quantized weights in 3.9 GB of a 15 GB T4" },
       { step: "Infer", detail: "Test chat prompts & tokens/sec throughput" },
-      { step: "Benchmark", detail: "Compare WikiText-2 perplexity (~98% retained)" },
+      { step: "Benchmark", detail: "Compare WikiText-2 perplexity (97.3% retained)" },
     ],
     github: "https://github.com/parthop161/secure-llm",
     demo: {
-      url: "https://colab.research.google.com/github/parthop161/secure-llm/blob/main/Secure_LLM_Quantization.ipynb",
-      label: "Open in Colab",
+      url: "/#quantization",
+      label: "Watch the GPU memory demo",
     },
   },
   {

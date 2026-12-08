@@ -1,4 +1,5 @@
 import Link from "next/link";
+import QuantizationDemo from "@/components/QuantizationDemo";
 import SentimentPlayground from "@/components/SentimentPlayground";
 import { education, experience, metrics, pillars, profile, projects, skills } from "@/lib/data";
 
@@ -141,13 +142,23 @@ export default function Home() {
 
       {/* Playground */}
       <section className="section">
-        <SectionHead
-          id="playground"
-          index="04 / Playground"
-          title="Live sentiment analyzer"
-          intro="My Sentiment Analyzer, trained on the same tweets and TF-IDF features, as a lightweight Logistic Regression that runs entirely in your browser. Type anything and watch it classify as you go."
-        />
+        <SectionHead id="playground" index="04 / Playground" title="See my projects at work" />
+
+        <h3 className="text-xl font-semibold tracking-tight">Live sentiment analyzer</h3>
+        <p className="mt-2 mb-6 max-w-2xl text-muted">
+          My Sentiment Analyzer, trained on the same tweets and TF-IDF features, as a lightweight Logistic Regression
+          that runs entirely in your browser. Type anything and watch it classify as you go.
+        </p>
         <SentimentPlayground />
+
+        <h3 id="quantization" className="mt-16 scroll-mt-20 text-xl font-semibold tracking-tight">
+          Secure LLM: fitting a 7B model on a free GPU
+        </h3>
+        <p className="mt-2 mb-6 max-w-2xl text-muted">
+          What 4-bit quantization does to Mistral-7B, step by step: how much GPU memory it uses before and after, and how
+          much accuracy it keeps. Click any step to jump to it.
+        </p>
+        <QuantizationDemo />
       </section>
 
       {/* Skills */}
