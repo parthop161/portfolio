@@ -123,20 +123,36 @@ export default function Home() {
       <section className="section">
         <SectionHead id="projects" index="03 / Projects" title="Selected projects" />
         <div className="grid gap-5 md:grid-cols-3">
-          {projects.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/projects/${p.slug}`}
-              className="group flex flex-col rounded-lg border border-line bg-surface p-6 transition hover:border-accent"
-            >
-              <p className="mono-label">{p.tag}</p>
-              <h3 className="mt-3 text-lg font-semibold group-hover:text-accent">{p.title}</h3>
-              <p className="mt-1 text-sm text-muted">{p.subtitle}</p>
-              <p className="mt-4 text-sm leading-relaxed">{p.description}</p>
-              <p className="mt-auto pt-5 font-mono text-[11px] text-accent">{p.badge}</p>
-              <span className="mt-3 text-sm text-muted group-hover:text-fg">Read case study →</span>
-            </Link>
-          ))}
+          {projects.map((p) => {
+            const liveDemo = p.demo?.url.startsWith("/#") ? p.demo.url : undefined;
+            return (
+              // The title link is stretched over the whole card; the demo tag sits above it as its own link.
+              <div
+                key={p.slug}
+                className="group relative flex flex-col rounded-lg border border-line bg-surface p-6 transition hover:border-accent"
+              >
+                <p className="mono-label">{p.tag}</p>
+                <h3 className="mt-3 text-lg font-semibold group-hover:text-accent">
+                  <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-lg">
+                    {p.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed">{p.hook}</p>
+                <p className="mt-auto pt-6 font-mono text-[11px] text-accent">{p.badge}</p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted group-hover:text-fg">Read the story →</span>
+                  {liveDemo && (
+                    <Link
+                      href={liveDemo}
+                      className="relative z-10 rounded-full border border-pos/40 px-2.5 py-0.5 font-mono text-[11px] text-pos transition hover:border-pos hover:bg-pos/10"
+                    >
+                      ▶ Live demo
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

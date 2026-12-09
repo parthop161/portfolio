@@ -90,11 +90,18 @@ export type Project = {
   title: string;
   subtitle: string;
   tag: string;
+  /** One-line question shown on the project card. */
+  hook: string;
+  /** The single headline number shown on the card and project page. */
   badge: string;
+  /** Used for the page's search-engine description only. */
   description: string;
   longDescription: string;
   tech: string[];
-  features: string[];
+  /** "Highlights" list on the project page (projects without lessons). */
+  features?: string[];
+  /** "Decisions & lessons" on the project page: the story behind the numbers. */
+  lessons?: { title: string; detail: string }[];
   architecture: { step: string; detail: string }[];
   github: string;
   demo?: { url: string; label: string };
@@ -106,7 +113,8 @@ export const projects: Project[] = [
     title: "BriefCast",
     subtitle: "Automated AI news ingestion & summarization pipeline",
     tag: "Data Engineering · GenAI",
-    badge: "8 RSS feeds · Hourly ETL · MP3 audio",
+    hook: "What if the news summarized itself and arrived when you wanted it?",
+    badge: "8 RSS feeds, summarized every hour",
     description:
       "End-to-end ETL + GenAI digest system pulling 8 Livemint RSS categories every hour, deduplicating by GUID into SQL Server, summarizing with Llama 3.1, and emailing MP3 briefs.",
     longDescription:
@@ -134,30 +142,51 @@ export const projects: Project[] = [
     title: "Secure LLM — 4-bit Quantization",
     subtitle: "Running 7B-parameter LLMs on free T4 GPUs",
     tag: "ML Systems · Optimization",
-    badge: "7.2× smaller · 3.5× less GPU memory · 97.3% quality kept",
+    hook: "Can a 7-billion-parameter model run on a free GPU?",
+    badge: "13.5 GB → 3.9 GB of GPU memory",
     description:
       "Compressed Mistral-7B-Instruct-v0.2 from 27 GB (FP32) to 3.7 GB with BitsAndBytes 4-bit NF4 + double quantization, keeping 97.3% of full-precision quality on WikiText-2 perplexity.",
     longDescription:
-      "Designed to make private, self-hosted LLMs possible without expensive A100 hardware. Loaded Mistral-7B-Instruct-v0.2 on a free 15 GB NVIDIA T4 GPU (Google Colab / Kaggle), profiled FP16 memory usage, and applied 4-bit NormalFloat (NF4) + double quantization via BitsAndBytes with FP16 mixed-precision compute. Evaluated generation throughput and WikiText-2 perplexity against the full-precision baseline: perplexity moved from 14.49 to 14.89, so the 4-bit model kept 97.3% of the original quality.",
+      "Designed to make private, self-hosted LLMs possible without expensive A100 hardware. Loaded Mistral-7B-Instruct-v0.2 on a free 15 GB NVIDIA T4 GPU (Google Colab / Kaggle), profiled FP16 memory usage, and applied 4-bit NormalFloat (NF4) + double quantization via BitsAndBytes with FP16 mixed-precision compute. Then measured generation speed and WikiText-2 perplexity against the full-precision baseline to see how much quality the smaller model keeps.",
     tech: ["Python", "BitsAndBytes", "HuggingFace", "PyTorch", "Mistral-7B", "Colab T4"],
-    features: [
-      "7.2× smaller model vs. FP32 (27.0 GB → 3.7 GB), 3.6× vs. FP16 (13.5 GB)",
-      "3.5× less GPU memory vs. FP16 (13.5 GB → 3.9 GB on a T4)",
-      "97.3% of full-precision quality kept (WikiText-2 perplexity 14.49 → 14.89)",
-      "NF4 encoding + double quantization (~0.37 bits/param extra savings)",
-      "Reproducible notebook, measured on Kaggle's free T4 GPUs (9.4 tokens/sec in 4-bit)",
+    lessons: [
+      {
+        title: "Why 4-bit NF4, not 8-bit",
+        detail:
+          "8-bit would only halve the 16-bit model. NF4 cuts it to about a quarter, and its 16 levels sit where weights are most common, so very little quality is lost.",
+      },
+      {
+        title: "Squeezing the scale numbers too",
+        detail:
+          "Every block of weights carries a small scale number. Double quantization compresses those as well, saving about 0.37 bits per weight for free.",
+      },
+      {
+        title: "Count memory on every GPU",
+        detail:
+          "Kaggle's T4 x2 splits the 16-bit model across two cards. Reading only the first GPU undercounted it, so the notebook adds up memory on all of them.",
+      },
+      {
+        title: "Install libraries together",
+        detail:
+          "Installing transformers and datasets in separate steps left an incompatible huggingface-hub behind. One install command lets pip pick versions that work together.",
+      },
+      {
+        title: "Report the miss honestly",
+        detail:
+          "The quality target was 98% and the run landed just below it. The notebook prints ✗ instead of a hard-coded tick, and notes that a 50-paragraph test can move a little between runs.",
+      },
     ],
     architecture: [
-      { step: "Baseline", detail: "Profile Mistral-7B FP16 size & GPU memory (13.5 GB)" },
+      { step: "Baseline", detail: "Load Mistral-7B in 16-bit and profile its size & GPU memory" },
       { step: "Configure", detail: "BitsAndBytes 4-bit NF4 + double quantization" },
-      { step: "Compress", detail: "Load quantized weights in 3.9 GB of a 15 GB T4" },
+      { step: "Compress", detail: "Load the 4-bit weights on the same 15 GB T4" },
       { step: "Infer", detail: "Test chat prompts & tokens/sec throughput" },
-      { step: "Benchmark", detail: "Compare WikiText-2 perplexity (97.3% retained)" },
+      { step: "Benchmark", detail: "Compare WikiText-2 perplexity against the 16-bit model" },
     ],
     github: "https://github.com/parthop161/secure-llm",
     demo: {
       url: "/#quantization",
-      label: "Watch the GPU memory demo",
+      label: "Watch Mistral-7B's GPU memory drop, step by step, in the Playground",
     },
   },
   {
@@ -165,7 +194,8 @@ export const projects: Project[] = [
     title: "Sentiment Analyzer",
     subtitle: "End-to-end NLP classification pipeline",
     tag: "Data Science · NLP",
-    badge: "TF-IDF · Random Forest · 27,480 tweets",
+    hook: "Is a tweet positive, neutral or negative?",
+    badge: "Trained on 27,480 tweets",
     description:
       "NLP pipeline combining tokenization, stopword removal, TF-IDF vectorization, and a Random Forest tuned with GridSearchCV for Positive / Neutral / Negative predictions.",
     longDescription:
@@ -176,7 +206,6 @@ export const projects: Project[] = [
       "TF-IDF feature extraction capturing domain word importance",
       "Random Forest classifier tuned via cross-validated GridSearchCV",
       "Full classification report & confusion-matrix evaluation",
-      "Lightweight lexicon-based version runs live on this site's home page",
     ],
     architecture: [
       { step: "Preprocess", detail: "Lowercase, tokenize, remove stopwords" },
@@ -186,7 +215,7 @@ export const projects: Project[] = [
       { step: "Serve", detail: "Serialized model exposed for real-time scoring" },
     ],
     github: "https://github.com/parthop161/Sentiment-Analyzer",
-    demo: { url: "/#playground", label: "Try it live" },
+    demo: { url: "/#playground", label: "Type any sentence and watch it classify live in the Playground" },
   },
 ];
 

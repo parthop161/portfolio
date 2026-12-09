@@ -21,6 +21,7 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) notFound();
+  const liveDemo = p.demo?.url.startsWith("/") ? p.demo : undefined;
 
   return (
     <article className="py-16">
@@ -34,15 +35,25 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <a href={p.github} target="_blank" rel="noreferrer" className="btn-primary">View on GitHub ↗</a>
-        {p.demo &&
-          (p.demo.url.startsWith("/") ? (
-            <Link href={p.demo.url} className="btn">{p.demo.label} →</Link>
-          ) : (
-            <a href={p.demo.url} target="_blank" rel="noreferrer" className="btn">{p.demo.label} ↗</a>
-          ))}
+        {p.demo && !liveDemo && (
+          <a href={p.demo.url} target="_blank" rel="noreferrer" className="btn">{p.demo.label} ↗</a>
+        )}
       </div>
 
       <p className="mt-12 max-w-3xl text-lg leading-relaxed">{p.longDescription}</p>
+
+      {liveDemo && (
+        <Link
+          href={liveDemo.url}
+          className="group mt-8 flex max-w-3xl items-center justify-between gap-4 rounded-lg border border-line bg-surface p-5 transition hover:border-pos"
+        >
+          <span>
+            <span className="font-mono text-[11px] tracking-[0.14em] text-pos uppercase">▶ See it live</span>
+            <span className="mt-1 block text-sm text-muted group-hover:text-fg">{liveDemo.label}</span>
+          </span>
+          <span className="text-xl text-muted transition group-hover:translate-x-1 group-hover:text-pos">→</span>
+        </Link>
+      )}
 
       <h2 className="mono-label mt-14">Architecture</h2>
       <ol className="mt-4 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-5">
@@ -56,17 +67,34 @@ export default async function ProjectPage({ params }: Props) {
       </ol>
 
       <div className="mt-14 grid gap-10 md:grid-cols-[2fr_1fr]">
-        <div>
-          <h2 className="mono-label">Highlights</h2>
-          <ul className="mt-4 space-y-3">
-            {p.features.map((f) => (
-              <li key={f} className="flex gap-3 text-sm leading-relaxed">
-                <span className="text-accent">▸</span>
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {p.lessons ? (
+          <div>
+            <h2 className="mono-label">Decisions &amp; lessons</h2>
+            <dl className="mt-4 space-y-5">
+              {p.lessons.map((l) => (
+                <div key={l.title}>
+                  <dt className="flex gap-3 text-sm font-medium">
+                    <span className="text-accent">▸</span>
+                    {l.title}
+                  </dt>
+                  <dd className="mt-1 pl-6 text-sm leading-relaxed text-muted">{l.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : (
+          <div>
+            <h2 className="mono-label">Highlights</h2>
+            <ul className="mt-4 space-y-3">
+              {(p.features ?? []).map((f) => (
+                <li key={f} className="flex gap-3 text-sm leading-relaxed">
+                  <span className="text-accent">▸</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div>
           <h2 className="mono-label">Stack</h2>
           <div className="mt-4 flex flex-wrap gap-1.5">
