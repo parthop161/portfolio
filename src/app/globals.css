@@ -1,23 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fffaf3;
+  --bg: #f7f6f2;
   --surface: #ffffff;
-  --fg: #1c1633;
-  --muted: #5f5a75;
-  --line: #ece4f5;
-  --accent: #7c3aed;
-  --pos: #0f8a5f;
-  --neg: #d63a5a;
-  --c1: #7c3aed;
-  --c2: #db2777;
-  --c3: #ea580c;
-  --c4: #0d9488;
-  --c5: #2563eb;
-  --blob-a: #ffd6e8;
-  --blob-b: #d9ccff;
-  --blob-c: #ffe9b8;
-  --blob-d: #c4f1e6;
+  --fg: #16181d;
+  --muted: #5d6470;
+  --line: #e2e0d8;
+  --accent: #2f6fde;
+  --pos: #18865a;
+  --neg: #c8413b;
   color-scheme: light;
 }
 
@@ -25,45 +16,27 @@
    or when the visitor explicitly picked dark via the header toggle. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #120e24;
-    --surface: #1c1735;
-    --fg: #f3f0ff;
-    --muted: #a8a2c7;
-    --line: #2f2852;
-    --accent: #a78bfa;
-    --pos: #34d399;
-    --neg: #fb7185;
-    --c1: #a78bfa;
-    --c2: #f472b6;
-    --c3: #fb923c;
-    --c4: #2dd4bf;
-    --c5: #60a5fa;
-    --blob-a: #4a1d4f;
-    --blob-b: #2d2470;
-    --blob-c: #4a3214;
-    --blob-d: #0f3d3a;
+    --bg: #0d0f13;
+    --surface: #14171d;
+    --fg: #e8eaee;
+    --muted: #8d95a3;
+    --line: #262a33;
+    --accent: #7aa8ff;
+    --pos: #4cc98d;
+    --neg: #f07a73;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #120e24;
-  --surface: #1c1735;
-  --fg: #f3f0ff;
-  --muted: #a8a2c7;
-  --line: #2f2852;
-  --accent: #a78bfa;
-  --pos: #34d399;
-  --neg: #fb7185;
-  --c1: #a78bfa;
-  --c2: #f472b6;
-  --c3: #fb923c;
-  --c4: #2dd4bf;
-  --c5: #60a5fa;
-  --blob-a: #4a1d4f;
-  --blob-b: #2d2470;
-  --blob-c: #4a3214;
-  --blob-d: #0f3d3a;
+  --bg: #0d0f13;
+  --surface: #14171d;
+  --fg: #e8eaee;
+  --muted: #8d95a3;
+  --line: #262a33;
+  --accent: #7aa8ff;
+  --pos: #4cc98d;
+  --neg: #f07a73;
   color-scheme: dark;
 }
 
@@ -108,20 +81,14 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(40rem 30rem at 8% -5%, var(--blob-a), transparent 70%),
-    radial-gradient(36rem 28rem at 95% 10%, var(--blob-b), transparent 70%),
-    radial-gradient(40rem 30rem at 85% 70%, var(--blob-c), transparent 70%),
-    radial-gradient(36rem 30rem at 5% 90%, var(--blob-d), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 ::selection {
-  background: var(--c2);
-  color: #fff;
+  background: var(--accent);
+  color: var(--bg);
 }
 
 @layer components {
@@ -129,74 +96,15 @@ body {
     @apply font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
   }
   .section {
-    @apply py-20;
+    @apply border-t border-line py-20;
   }
   .chip {
-    @apply rounded-full px-2.5 py-0.5 font-mono text-xs;
-    color: var(--c, var(--accent));
-    background: color-mix(in srgb, var(--c, var(--accent)) 12%, transparent);
+    @apply rounded border border-line px-2 py-0.5 font-mono text-xs text-muted;
   }
   .btn {
-    @apply inline-flex items-center gap-2 rounded-full border-2 border-line bg-surface px-5 py-2 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-accent hover:text-accent;
+    @apply inline-flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-accent hover:text-accent;
   }
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5;
-    /* Fixed deep colours so white text stays readable in both themes. */
-    background: linear-gradient(120deg, #6d28d9, #be185d 60%, #c2410c);
-    box-shadow: 0 8px 24px -8px rgb(190 24 93 / 0.55);
+    @apply inline-flex items-center gap-2 rounded-md bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:bg-accent;
   }
-  .gradient-text {
-    background: linear-gradient(100deg, var(--c1), var(--c2) 45%, var(--c3) 75%, var(--c4));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .pill-label {
-    @apply inline-block rounded-full px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase;
-    color: var(--c, var(--accent));
-    background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent);
-  }
-  /* A card tinted by its --c colour: coloured top edge, soft glow, lifts on hover. */
-  .fun-card {
-    @apply rounded-2xl bg-surface p-6 transition duration-200 hover:-translate-y-1;
-    border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 22%, var(--line));
-    border-top: 5px solid var(--c, var(--accent));
-    box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--c, var(--accent)) 70%, transparent);
-  }
-  .fun-card:hover {
-    box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--c, var(--accent)) 75%, transparent);
-  }
-  .tint {
-    background: color-mix(in srgb, var(--c, var(--accent)) 10%, var(--surface));
-  }
-  .text-c {
-    color: var(--c, var(--accent));
-  }
-}
-
-/* Give each child of a .rainbow container its own colour, cycling through the palette. */
-.rainbow > :nth-child(5n + 1) { --c: var(--c1); }
-.rainbow > :nth-child(5n + 2) { --c: var(--c2); }
-.rainbow > :nth-child(5n + 3) { --c: var(--c3); }
-.rainbow > :nth-child(5n + 4) { --c: var(--c4); }
-.rainbow > :nth-child(5n + 5) { --c: var(--c5); }
-
-h1, h2, h3 {
-  font-family: var(--font-display), var(--font-geist-sans), system-ui, sans-serif;
-}
-
-@keyframes wave {
-  0%, 60%, 100% { transform: rotate(0deg); }
-  10%, 30% { transform: rotate(14deg); }
-  20% { transform: rotate(-8deg); }
-  40% { transform: rotate(-4deg); }
-  50% { transform: rotate(10deg); }
-}
-.wave {
-  display: inline-block;
-  transform-origin: 70% 70%;
-  animation: wave 2.4s ease-in-out 0.6s 2;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wave { animation: none; }
 }
